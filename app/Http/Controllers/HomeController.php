@@ -19,14 +19,15 @@ class HomeController extends Controller
 
         $lastUpdated = MiningLocation::latest('updated_at')->value('updated_at');
 
-        $zones = Zone::where('visible_on_public', true)
+        $zones = Zone::with('zoneType')
+            ->where('visible_on_public', true)
             ->get()
             ->map(function (Zone $zone) {
                 return [
                     'id' => $zone->id,
                     'zone_type_id' => $zone->zone_type_id,
                     'name' => $zone->name,
-                    'type' => $zone->zoneType?->name ?? $zone->type,
+                    'type' => $zone->zoneType?->name ?? 'Tanpa Jenis',
                     'color' => $zone->color,
                     'opacity' => $zone->opacity,
                     'geojson' => $zone->resolvedGeoJson(),
