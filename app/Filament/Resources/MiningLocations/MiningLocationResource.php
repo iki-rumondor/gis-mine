@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MiningLocations;
 
+use App\Enums\NavigationGroups;
 use App\Filament\Resources\MiningLocations\Pages\CreateMiningLocation;
 use App\Filament\Resources\MiningLocations\Pages\EditMiningLocation;
 use App\Filament\Resources\MiningLocations\Pages\ListMiningLocations;
@@ -19,10 +20,15 @@ class MiningLocationResource extends Resource
     protected static ?string $model = MiningLocation::class;
 
     protected static ?string $modelLabel = 'Lokasi Tambang';
-    protected static ?string $pluralModelLabel = 'Data Lokasi Tambang';
-    protected static ?string $navigationLabel = 'Lokasi Tambang';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static ?string $pluralModelLabel = 'Data Lokasi Tambang';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return NavigationGroups::PETA_SPASIAL->value;
+    }
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMapPin;
 
     public static function form(Schema $schema): Schema
     {

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\MiningPermits;
 
+use App\Enums\NavigationGroups;
 use App\Filament\Resources\MiningPermits\Pages\CreateMiningPermit;
 use App\Filament\Resources\MiningPermits\Pages\EditMiningPermit;
 use App\Filament\Resources\MiningPermits\Pages\ListMiningPermits;
@@ -19,10 +20,15 @@ class MiningPermitResource extends Resource
     protected static ?string $model = MiningPermit::class;
 
     protected static ?string $modelLabel = 'Izin Tambang';
-    protected static ?string $pluralModelLabel = 'Data Izin Tambang';
-    protected static ?string $navigationLabel = 'Izin Tambang';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static ?string $pluralModelLabel = 'Data Izin Tambang';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return NavigationGroups::MASTER_DATA->value;
+    }
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
     public static function form(Schema $schema): Schema
     {

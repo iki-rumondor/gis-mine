@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Districts;
 
+use App\Enums\NavigationGroups;
 use App\Filament\Resources\Districts\Pages\CreateDistrict;
 use App\Filament\Resources\Districts\Pages\EditDistrict;
 use App\Filament\Resources\Districts\Pages\ListDistricts;
@@ -19,10 +20,15 @@ class DistrictResource extends Resource
     protected static ?string $model = District::class;
 
     protected static ?string $modelLabel = 'Kecamatan';
-    protected static ?string $pluralModelLabel = 'Data Kecamatan';
-    protected static ?string $navigationLabel = 'Kecamatan';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static ?string $pluralModelLabel = 'Data Kecamatan';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return NavigationGroups::MASTER_DATA->value;
+    }
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingLibrary;
 
     public static function form(Schema $schema): Schema
     {

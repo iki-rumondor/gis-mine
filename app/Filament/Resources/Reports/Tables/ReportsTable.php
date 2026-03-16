@@ -2,11 +2,9 @@
 
 namespace App\Filament\Resources\Reports\Tables;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
+use App\Enums\ReportStatusEnum;
+use Filament\Actions\ViewAction;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Table;
 
 class ReportsTable
@@ -21,43 +19,28 @@ class ReportsTable
                 TextColumn::make('contact')
                     ->label('Kontak')
                     ->searchable(),
-                TextColumn::make('latitude')
-                    ->label('Latitude')
-                    ->numeric()
-                    ->sortable(),
-                TextColumn::make('longitude')
-                    ->label('Longitude')
-                    ->numeric()
-                    ->sortable(),
-                ImageColumn::make('photo_path')
-                    ->label('Foto Bukti'),
+                TextColumn::make('reporter_ip')
+                    ->label('IP Pelapor')
+                    ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'pending' => 'warning',
-                        'verified' => 'success',
-                        'rejected' => 'danger',
-                    }),
+                    ->formatStateUsing(fn (ReportStatusEnum $state): string => $state->label())
+                    ->color(fn (ReportStatusEnum $state): string => $state->color()),
                 TextColumn::make('created_at')
+                    ->label('Waktu Lapor')
                     ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
+                    ->sortable(),
             ])
             ->filters([
                 //
             ])
             ->recordActions([
-                EditAction::make(),
+                ViewAction::make()
+                    ->label('Lihat Laporan'),
             ])
             ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                //
             ]);
     }
 }

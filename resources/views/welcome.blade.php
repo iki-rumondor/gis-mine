@@ -828,6 +828,23 @@
                 </select>
             </div>
 
+            {{-- Zone Layer Filters --}}
+            @if($zones->isNotEmpty())
+            <div class="fi-filter-group" id="zoneFilterGroup">
+                <div class="fi-filter-label">Layer Kawasan</div>
+                @foreach($zones as $zone)
+                <label class="fi-filter-option" style="cursor:pointer;">
+                    <input type="checkbox" checked
+                        data-zone-id="{{ $zone['id'] }}"
+                        onchange="toggleZoneLayer({{ $zone['id'] }}, this.checked)"
+                        style="width:12px;height:12px;accent-color:{{ $zone['color'] }};flex-shrink:0;">
+                    <span class="fi-filter-dot" style="background: {{ $zone['color'] }}; border-radius: 3px;"></span>
+                    {{ $zone['name'] }}
+                </label>
+                @endforeach
+            </div>
+            @endif
+
             {{-- Reset Button --}}
             <button class="fi-reset-btn" onclick="resetFilters()">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
@@ -878,8 +895,8 @@
     </div>
 </div>
 
-{{-- ── Legend (Bottom-Left) ── --}}
-<div class="fi-legend">
+{{-- ── Legend (Bottom-Left, Dynamic) ── --}}
+<div class="fi-legend" id="mapLegend">
     <div class="fi-legend-item">
         <span class="fi-filter-dot" style="background: #22c55e;"></span>
         Berizin
@@ -888,6 +905,12 @@
         <span class="fi-filter-dot" style="background: #f43f5e;"></span>
         Ilegal
     </div>
+    @foreach($zones as $zone)
+    <div class="fi-legend-item zone-legend-item" data-zone-id="{{ $zone['id'] }}">
+        <span style="width:12px;height:12px;border-radius:3px;background:{{ $zone['color'] }};opacity:0.8;flex-shrink:0;"></span>
+        {{ $zone['name'] }}
+    </div>
+    @endforeach
 </div>
 
 {{-- ── Report Modal ── --}}
@@ -947,8 +970,8 @@
                 </div>
 
                 <div class="fi-form-group">
-                    <label class="fi-form-label">Foto Bukti (Opsional)</label>
-                    <input type="file" name="photo" accept="image/*" class="fi-form-input-file">
+                    <label class="fi-form-label">Foto Bukti <span class="required">*</span></label>
+                    <input type="file" name="photo" accept="image/*" class="fi-form-input-file" required>
                 </div>
             </div>
 
@@ -1010,6 +1033,68 @@
 
     const legalIcon = createMarkerIcon('legal');
     const illegalIcon = createMarkerIcon('illegal');
+
+    // ── Zone Layers (GeoJSON Kawasan) ──
+    const zonesData = @json($zones);
+    const zoneLayers = {}; // keyed by zone id
+
+    function renderZoneLayers() {
+        zonesData.forEach(zone => {
+            if (!zone.geojson) return;
+
+            const layer = L.geoJSON(zone.geojson, {
+                style: {
+                    color: zone.color,
+                    fillColor: zone.color,
+                    fillOpacity: zone.opacity,
+                    weight: 2,
+                    opacity: 0.9,
+                },
+                onEachFeature: function(feature, featureLayer) {
+                    featureLayer.bindPopup(`
+                        <div class="popup-card" style="min-width: 180px;">
+                            <div class="popup-card-title">${zone.name}</div>
+                            <div class="popup-card-row">
+                                <span>Jenis</span>
+                                <strong>${zone.type.replace('_', ' ')}</strong>
+                            </div>
+                        </div>
+                    `);
+
+                    featureLayer.on('mouseover', function() {
+                        featureLayer.setStyle({ fillOpacity: Math.min(zone.opacity + 0.2, 0.9), weight: 3 });
+                    });
+                    featureLayer.on('mouseout', function() {
+                        featureLayer.setStyle({ fillOpacity: zone.opacity, weight: 2 });
+                    });
+                },
+            }).addTo(map);
+
+            // Bring markers to front so they are not covered by zones
+            layer.setZIndex?.(5);
+            zoneLayers[zone.id] = layer;
+        });
+    }
+
+    function toggleZoneLayer(zoneId, visible) {
+        const layer = zoneLayers[zoneId];
+        if (!layer) return;
+
+        if (visible) {
+            map.addLayer(layer);
+        } else {
+            map.removeLayer(layer);
+        }
+
+        // Sync legend item
+        const legendItem = document.querySelector(`.zone-legend-item[data-zone-id="${zoneId}"]`);
+        if (legendItem) {
+            legendItem.style.opacity = visible ? '1' : '0.35';
+            legendItem.style.textDecoration = visible ? '' : 'line-through';
+        }
+    }
+
+    renderZoneLayers();
 
     // ── Locations Data ──
     const allLocations = @json($locations);

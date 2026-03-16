@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ReportStatusEnum;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -15,8 +16,8 @@ return new class extends Migration
             $table->decimal('latitude', 10, 8);
             $table->decimal('longitude', 11, 8);
             $table->text('description');
-            $table->string('photo_path')->nullable();
-            $table->enum('status', ['pending', 'verified', 'rejected'])->default('pending');
+            $table->string('photo_path');
+            $table->enum('status', ReportStatusEnum::cases())->default(ReportStatusEnum::PENDING);
             $table->timestamps();
         });
     }

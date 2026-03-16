@@ -2,19 +2,19 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\District;
-use App\Models\MiningPermit;
 use App\Models\MiningLocation;
+use App\Models\MiningPermit;
 use App\Models\User;
+use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
         User::factory()->create([
-            'name' => "Admin",
-            'email' => "admin@mail.com"
+            'name' => 'Admin',
+            'email' => 'admin@mail.com',
         ]);
 
         $district = District::create(['name' => 'Kecamatan Muara Enim']);
@@ -45,6 +45,10 @@ class DatabaseSeeder extends Seeder
             'district_id' => $district->id,
             'permit_id' => null,
             'description' => 'Tambang liar di pinggir sungai',
+        ]);
+
+        $this->call([
+            ForestAreaSeeder::class,
         ]);
     }
 }

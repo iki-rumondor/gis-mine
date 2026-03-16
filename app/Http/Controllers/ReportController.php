@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BlockedReporter;
 use App\Models\Report;
 use Illuminate\Http\Request;
 
@@ -15,8 +16,21 @@ class ReportController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'description' => 'required|string',
-            'photo' => 'nullable|image|max:2048', // max 2MB
+            'photo' => 'required|image|max:2048', // max 2MB
         ]);
+
+        $ip = $request->ip();
+        $contact = $validated['contact'];
+
+        // Check if blocked
+        $isBlocked = BlockedReporter::where(function ($query) use ($ip, $contact) {
+            $query->where('identifier', $ip)
+                ->orWhere('identifier', $contact);
+        })->exists();
+
+        if ($isBlocked) {
+            return redirect()->back()->withErrors(['error' => 'Maaf, nomor kontak atau perangkat Anda telah diblokir untuk mengirim laporan karena aktivitas yang mencurigakan.']);
+        }
 
         $photoPath = null;
         if ($request->hasFile('photo')) {
@@ -30,6 +44,7 @@ class ReportController extends Controller
             'longitude' => $validated['longitude'],
             'description' => $validated['description'],
             'photo_path' => $photoPath,
+            'reporter_ip' => $ip,
             'status' => 'pending',
         ]);
 

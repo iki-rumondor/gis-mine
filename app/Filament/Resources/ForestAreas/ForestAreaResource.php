@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\ForestAreas;
 
+use App\Enums\NavigationGroups;
 use App\Filament\Resources\ForestAreas\Pages\CreateForestArea;
 use App\Filament\Resources\ForestAreas\Pages\EditForestArea;
 use App\Filament\Resources\ForestAreas\Pages\ListForestAreas;
@@ -18,11 +19,18 @@ class ForestAreaResource extends Resource
 {
     protected static ?string $model = ForestArea::class;
 
-    protected static ?string $modelLabel = 'Kawasan Hutan';
-    protected static ?string $pluralModelLabel = 'Data Kawasan Hutan';
-    protected static ?string $navigationLabel = 'Kawasan Hutan';
+    protected static ?string $modelLabel = 'Layer Kawasan';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static ?string $pluralModelLabel = 'Layer Kawasan';
+
+    protected static ?string $navigationLabel = 'Layer Kawasan';
+
+    public static function getNavigationGroup(): ?string
+    {
+        return NavigationGroups::PETA_SPASIAL->value;
+    }
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
 
     public static function form(Schema $schema): Schema
     {
@@ -36,9 +44,7 @@ class ForestAreaResource extends Resource
 
     public static function getRelations(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 
     public static function getPages(): array
