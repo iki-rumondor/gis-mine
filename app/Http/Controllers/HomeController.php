@@ -10,17 +10,20 @@ class HomeController extends Controller
 {
     public function index(Request $request)
     {
-        $districtId = $request->query('district_id');
-
-        $query = MiningLocation::with(['permit', 'district']);
-
-        if ($districtId) {
-            $query->where('district_id', $districtId);
-        }
-
-        $locations = $query->get();
+        $locations = MiningLocation::with(['permit', 'district'])->get();
         $districts = District::orderBy('name')->get();
 
-        return view('welcome', compact('locations', 'districts', 'districtId'));
+        $legalCount = $locations->where('status', 'legal')->count();
+        $illegalCount = $locations->where('status', 'illegal')->count();
+
+        $lastUpdated = MiningLocation::latest('updated_at')->value('updated_at');
+
+        return view('welcome', compact(
+            'locations',
+            'districts',
+            'legalCount',
+            'illegalCount',
+            'lastUpdated',
+        ));
     }
 }
