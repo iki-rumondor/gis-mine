@@ -1001,12 +1001,37 @@
         zoomControl: false,
     }).setView([-3.750, 103.760], 11);
 
-    L.control.zoom({ position: 'bottomright' }).addTo(map);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    // Standard OpenStreetMap
+    const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,
         attribution: '&copy; <a href="https://openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
+    });
+
+    // Google Satellite Hybrid
+    const satellite = L.tileLayer('https://{s}.google.com/vt/lyrs=s,h&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        subdomains:['mt0','mt1','mt2','mt3'],
+        attribution: '&copy; Google Maps Satellite'
+    });
+
+    // Google Terrain
+    const terrain = L.tileLayer('https://{s}.google.com/vt/lyrs=p&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        subdomains:['mt0','mt1','mt2','mt3'],
+        attribution: '&copy; Google Maps Terrain'
+    });
+
+    // Default layer: Satellite
+    satellite.addTo(map);
+
+    const baseMaps = {
+        "Satelit (Hybrid)": satellite,
+        "Peta Standar": osm,
+        "Topografi/Terrain": terrain
+    };
+
+    L.control.layers(baseMaps, null, { position: 'bottomright' }).addTo(map);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
 
     // ── Marker Icons (Custom DivineIcons) ──
     function createMarkerIcon(status) {
