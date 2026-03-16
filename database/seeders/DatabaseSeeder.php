@@ -48,7 +48,8 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
-            ForestAreaSeeder::class,
+            ZoneTypeSeeder::class,
+            ZoneSeeder::class,
         ]);
     }
 }

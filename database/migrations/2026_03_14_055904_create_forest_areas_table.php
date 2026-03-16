@@ -6,19 +6,26 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
-        Schema::create('forest_areas', function (Blueprint $table) {
+        Schema::create('zones', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('zone_type_id')->nullable()->constrained('zone_types')->nullOnDelete();
             $table->string('name');
-            $table->string('type');
+            $table->boolean('visible_on_public')->default(true);
             $table->json('geojson')->nullable();
             $table->timestamps();
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
-        Schema::dropIfExists('forest_areas');
+        Schema::dropIfExists('zones');
     }
 };

@@ -1,23 +1,23 @@
 <?php
 
-namespace App\Filament\Resources\ForestAreas;
+namespace App\Filament\Resources\Zones;
 
 use App\Enums\NavigationGroups;
-use App\Filament\Resources\ForestAreas\Pages\CreateForestArea;
-use App\Filament\Resources\ForestAreas\Pages\EditForestArea;
-use App\Filament\Resources\ForestAreas\Pages\ListForestAreas;
-use App\Filament\Resources\ForestAreas\Schemas\ForestAreaForm;
-use App\Filament\Resources\ForestAreas\Tables\ForestAreasTable;
-use App\Models\ForestArea;
+use App\Filament\Resources\Zones\Pages\CreateZone;
+use App\Filament\Resources\Zones\Pages\EditZone;
+use App\Filament\Resources\Zones\Pages\ListZones;
+use App\Filament\Resources\Zones\Schemas\ZoneForm;
+use App\Filament\Resources\Zones\Tables\ZonesTable;
+use App\Models\Zone;
 use BackedEnum;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 
-class ForestAreaResource extends Resource
+class ZoneResource extends Resource
 {
-    protected static ?string $model = ForestArea::class;
+    protected static ?string $model = Zone::class;
 
     protected static ?string $modelLabel = 'Layer Kawasan';
 
@@ -34,12 +34,12 @@ class ForestAreaResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return ForestAreaForm::configure($schema);
+        return ZoneForm::configure($schema);
     }
 
     public static function table(Table $table): Table
     {
-        return ForestAreasTable::configure($table);
+        return ZonesTable::configure($table);
     }
 
     public static function getRelations(): array
@@ -50,9 +50,9 @@ class ForestAreaResource extends Resource
     public static function getPages(): array
     {
         return [
-            'index' => ListForestAreas::route('/'),
-            'create' => CreateForestArea::route('/create'),
-            'edit' => EditForestArea::route('/{record}/edit'),
+            'index' => ListZones::route('/'),
+            'create' => CreateZone::route('/create'),
+            'edit' => EditZone::route('/{record}/edit'),
         ];
     }
 }

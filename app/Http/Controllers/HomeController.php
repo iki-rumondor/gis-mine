@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\District;
-use App\Models\ForestArea;
 use App\Models\MiningLocation;
+use App\Models\Zone;
 use Illuminate\Http\Request;
 
 class HomeController extends Controller
@@ -19,13 +19,14 @@ class HomeController extends Controller
 
         $lastUpdated = MiningLocation::latest('updated_at')->value('updated_at');
 
-        $zones = ForestArea::where('visible_on_public', true)
+        $zones = Zone::where('visible_on_public', true)
             ->get()
-            ->map(function (ForestArea $zone) {
+            ->map(function (Zone $zone) {
                 return [
                     'id' => $zone->id,
+                    'zone_type_id' => $zone->zone_type_id,
                     'name' => $zone->name,
-                    'type' => $zone->type,
+                    'type' => $zone->zoneType?->name ?? $zone->type,
                     'color' => $zone->color,
                     'opacity' => $zone->opacity,
                     'geojson' => $zone->resolvedGeoJson(),

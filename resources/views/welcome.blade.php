@@ -832,14 +832,15 @@
             @if($zones->isNotEmpty())
             <div class="fi-filter-group" id="zoneFilterGroup">
                 <div class="fi-filter-label">Layer Kawasan</div>
-                @foreach($zones as $zone)
+                @foreach($zones->groupBy('type') as $typeName => $typeZones)
+                @php $firstZone = $typeZones->first(); @endphp
                 <label class="fi-filter-option" style="cursor:pointer;">
                     <input type="checkbox" checked
-                        data-zone-id="{{ $zone['id'] }}"
-                        onchange="toggleZoneLayer({{ $zone['id'] }}, this.checked)"
-                        style="width:12px;height:12px;accent-color:{{ $zone['color'] }};flex-shrink:0;">
-                    <span class="fi-filter-dot" style="background: {{ $zone['color'] }}; border-radius: 3px;"></span>
-                    {{ $zone['name'] }}
+                        data-type-name="{{ $typeName }}"
+                        onchange="toggleTypeLayer('{{ addslashes($typeName) }}', this.checked)"
+                        style="width:12px;height:12px;accent-color:{{ $firstZone['color'] }};flex-shrink:0;">
+                    <span class="fi-filter-dot" style="background: {{ $firstZone['color'] }}; border-radius: 3px;"></span>
+                    {{ $typeName }}
                 </label>
                 @endforeach
             </div>
@@ -905,10 +906,11 @@
         <span class="fi-filter-dot" style="background: #f43f5e;"></span>
         Ilegal
     </div>
-    @foreach($zones as $zone)
-    <div class="fi-legend-item zone-legend-item" data-zone-id="{{ $zone['id'] }}">
-        <span style="width:12px;height:12px;border-radius:3px;background:{{ $zone['color'] }};opacity:0.8;flex-shrink:0;"></span>
-        {{ $zone['name'] }}
+    @foreach($zones->groupBy('type') as $typeName => $typeZones)
+    @php $firstZone = $typeZones->first(); @endphp
+    <div class="fi-legend-item type-legend-item" data-type-name="{{ $typeName }}">
+        <span style="width:12px;height:12px;border-radius:3px;background:{{ $firstZone['color'] }};opacity:0.8;flex-shrink:0;"></span>
+        {{ $typeName }}
     </div>
     @endforeach
 </div>
@@ -1076,18 +1078,22 @@
         });
     }
 
-    function toggleZoneLayer(zoneId, visible) {
-        const layer = zoneLayers[zoneId];
-        if (!layer) return;
+    function toggleTypeLayer(typeName, visible) {
+        zonesData.forEach(zone => {
+            if (zone.type === typeName) {
+                const layer = zoneLayers[zone.id];
+                if (!layer) return;
 
-        if (visible) {
-            map.addLayer(layer);
-        } else {
-            map.removeLayer(layer);
-        }
+                if (visible) {
+                    map.addLayer(layer);
+                } else {
+                    map.removeLayer(layer);
+                }
+            }
+        });
 
         // Sync legend item
-        const legendItem = document.querySelector(`.zone-legend-item[data-zone-id="${zoneId}"]`);
+        const legendItem = document.querySelector(`.type-legend-item[data-type-name="${typeName}"]`);
         if (legendItem) {
             legendItem.style.opacity = visible ? '1' : '0.35';
             legendItem.style.textDecoration = visible ? '' : 'line-through';
