@@ -32,6 +32,17 @@ class ReportController extends Controller
             return redirect()->back()->withErrors(['error' => 'Maaf, nomor kontak atau perangkat Anda telah diblokir untuk mengirim laporan karena aktivitas yang mencurigakan.']);
         }
 
+        // Check if have in-progress (pending) report
+        $hasPendingReport = Report::where('status', 'pending')
+            ->where(function ($query) use ($ip, $contact) {
+                $query->where('reporter_ip', $ip)
+                    ->orWhere('contact', $contact);
+            })->exists();
+
+        if ($hasPendingReport) {
+            return redirect()->back()->withErrors(['error' => 'Maaf, Anda masih memiliki laporan yang sedang dalam proses verifikasi. Mohon tunggu hingga laporan sebelumnya selesai diproses.']);
+        }
+
         $photoPath = null;
         if ($request->hasFile('photo')) {
             $photoPath = $request->file('photo')->store('reports', 'public');

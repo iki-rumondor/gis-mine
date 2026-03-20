@@ -192,6 +192,16 @@
             box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
         }
 
+        .fi-topbar-btn.active-mode {
+            background: var(--fi-danger) !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 12px rgba(244, 63, 94, 0.3) !important;
+        }
+
+        .fi-topbar-btn.active-mode:hover {
+            background: #e11d48 !important;
+        }
+
         /* ── Full-screen Map ── */
         #map {
             position: fixed;
@@ -210,6 +220,8 @@
             width: var(--fi-sidebar-width);
             z-index: 500;
             transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+            max-height: calc(100vh - 160px); /* Ensure it doesn't cover legend at bottom */
+            display: flex;
         }
 
         .fi-sidebar.hidden-panel {
@@ -223,6 +235,10 @@
             border: 1px solid var(--fi-gray-200);
             border-radius: var(--fi-radius);
             box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            overflow: hidden;
         }
 
         .fi-card-header {
@@ -244,6 +260,23 @@
 
         .fi-card-body {
             padding: 1rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Custom scrollbar for better look */
+        .fi-card-body::-webkit-scrollbar {
+            width: 4px;
+        }
+        .fi-card-body::-webkit-scrollbar-track {
+            background: var(--fi-gray-50);
+        }
+        .fi-card-body::-webkit-scrollbar-thumb {
+            background: var(--fi-gray-300);
+            border-radius: 10px;
+        }
+        .fi-card-body::-webkit-scrollbar-thumb:hover {
+            background: var(--fi-gray-400);
         }
 
         .fi-card-footer {
@@ -777,6 +810,13 @@
         Sistem Informasi Geografis - Area Tambang
     </div>
 
+    <div class="fi-topbar-nav" style="margin-left: auto; margin-right: 1rem;">
+        <button id="reportingModeBtn" onclick="toggleReportingMode()" class="fi-topbar-btn" style="background: var(--fi-gray-100); color: var(--fi-gray-700); border: 1px solid var(--fi-gray-200); box-shadow: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Lapor Lokasi
+        </button>
+    </div>
+
     <a href="/admin" class="fi-topbar-btn" style="background: var(--fi-gray-800); box-shadow: 0 1px 2px rgba(30, 41, 59, 0.3);">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
         Login Admin
@@ -1246,8 +1286,35 @@
 
     // ── Map Click Flow ──
     let tempMarker = null;
+    let isReportingMode = false;
+
+    function toggleReportingMode() {
+        isReportingMode = !isReportingMode;
+        const btn = document.getElementById('reportingModeBtn');
+        if (isReportingMode) {
+            btn.classList.add('active-mode');
+            btn.innerHTML = `
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                Batal Lapor
+            `;
+            map.getContainer().style.cursor = 'crosshair';
+        } else {
+            btn.classList.remove('active-mode');
+            btn.innerHTML = `
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                Lapor Lokasi
+            `;
+            map.getContainer().style.cursor = '';
+            if (tempMarker) {
+                map.removeLayer(tempMarker);
+                tempMarker = null;
+            }
+        }
+    }
 
     map.on('click', function(e) {
+        if (!isReportingMode) return;
+
         const lat = e.latlng.lat;
         const lng = e.latlng.lng;
 
