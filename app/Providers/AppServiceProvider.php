@@ -19,6 +19,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \Filament\Support\Facades\FilamentAsset::register([
+            \Filament\Support\Assets\Css::make('custom-app', \Illuminate\Support\Facades\Vite::asset('resources/css/app.css')),
+        ]);
     }
 }

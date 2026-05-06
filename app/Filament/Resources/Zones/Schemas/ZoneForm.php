@@ -15,6 +15,7 @@ class ZoneForm
     public static function configure(Schema $schema): Schema
     {
         return $schema
+            ->columns(1)
             ->components([
                 Section::make('Informasi Kawasan')
                     ->description('Data identitas kawasan di peta.')
