@@ -36,8 +36,8 @@
                     if (this.map) return;
 
                     const setup = () => {
-                        const latInput = document.querySelector('[wire\\:model*="latitude"]');
-                        const lngInput = document.querySelector('[wire\\:model*="longitude"]');
+                        const latInput = document.querySelector('[data-lat="true"]');
+                        const lngInput = document.querySelector('[data-lng="true"]');
 
                         let initialLat = latInput ? parseFloat(latInput.value) : 0.5435;
                         let initialLng = lngInput ? parseFloat(lngInput.value) : 123.0568;
@@ -60,6 +60,23 @@
                         this.map.on('click', (e) => {
                             this.setPoint(e.latlng);
                         });
+
+                        const updateFromInputs = () => {
+                            const lat = parseFloat(latInput.value);
+                            const lng = parseFloat(lngInput.value);
+                            if (!isNaN(lat) && !isNaN(lng)) {
+                                const latlng = L.latLng(lat, lng);
+                                if (this.marker) {
+                                    this.marker.setLatLng(latlng);
+                                } else {
+                                    this.marker = L.marker(latlng).addTo(this.map);
+                                }
+                                this.map.setView(latlng, this.map.getZoom());
+                            }
+                        };
+
+                        if (latInput) latInput.addEventListener('change', updateFromInputs);
+                        if (lngInput) lngInput.addEventListener('change', updateFromInputs);
 
                         setTimeout(() => {
                             this.map.invalidateSize();
@@ -91,8 +108,8 @@
 
                 this.map.setView(latlng, this.map.getZoom());
 
-                const latIn = document.querySelector('[wire\\:model*="latitude"]');
-                const lngIn = document.querySelector('[wire\\:model*="longitude"]');
+                const latIn = document.querySelector('[data-lat="true"]');
+                const lngIn = document.querySelector('[data-lng="true"]');
 
                 if (latIn) {
                     latIn.value = latlng.lat.toFixed(7);

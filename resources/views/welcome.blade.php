@@ -786,6 +786,14 @@
             margin: 0.5rem 0;
         }
 
+        .popup-card-description {
+            font-size: 0.75rem;
+            color: #475569;
+            line-height: 1.4;
+            margin-top: 0.25rem;
+            white-space: pre-wrap;
+        }
+
         .popup-card-permit {
             font-size: 0.6875rem;
             color: #64748b;
@@ -1206,6 +1214,16 @@
                 `;
             }
 
+            let descriptionHtml = '';
+            if (loc.description) {
+                descriptionHtml = `
+                    <div class="popup-card-divider"></div>
+                    <div class="popup-card-description">
+                        ${loc.description}
+                    </div>
+                `;
+            }
+
             const popup = `
                 <div class="popup-card">
                     <div class="popup-card-title">${loc.name}</div>
@@ -1217,6 +1235,7 @@
                         <span>Kecamatan</span>
                         <strong>${loc.district ? loc.district.name : '-'}</strong>
                     </div>
+                    ${descriptionHtml}
                     ${permitHtml}
                 </div>
             `;

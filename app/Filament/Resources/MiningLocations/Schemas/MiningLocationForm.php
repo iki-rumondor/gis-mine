@@ -50,14 +50,12 @@ class MiningLocationForm
                                 ->label('Latitude')
                                 ->required()
                                 ->numeric()
-                                ->readOnly()
                                 ->extraAttributes(['data-lat' => 'true']), // marker for JS
 
                             TextInput::make('longitude')
                                 ->label('Longitude')
                                 ->required()
                                 ->numeric()
-                                ->readOnly()
                                 ->extraAttributes(['data-lng' => 'true']), // marker for JS
                         ]),
                 ])
