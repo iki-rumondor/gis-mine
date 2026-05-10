@@ -789,9 +789,29 @@
         .popup-card-description {
             font-size: 0.75rem;
             color: #475569;
-            line-height: 1.4;
+            line-height: 1.5;
             margin-top: 0.25rem;
             white-space: pre-wrap;
+            max-height: 80px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .popup-card-description::-webkit-scrollbar {
+            width: 3px;
+        }
+        .popup-card-description::-webkit-scrollbar-thumb {
+            background: #e2e8f0;
+            border-radius: 3px;
+        }
+
+        .popup-card-label {
+            font-size: 0.625rem;
+            font-weight: 700;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.5rem;
         }
 
         .popup-card-permit {
@@ -1201,6 +1221,7 @@
             if (loc.permit) {
                 permitHtml = `
                     <div class="popup-card-divider"></div>
+                    <div class="popup-card-label">Informasi Izin</div>
                     <div class="popup-card-permit">
                         <div><strong>Izin:</strong> ${loc.permit.permit_number}</div>
                         <div><strong>Pemegang:</strong> ${loc.permit.holder_name}</div>
@@ -1210,7 +1231,7 @@
             } else {
                 permitHtml = `
                     <div class="popup-card-divider"></div>
-                    <div class="popup-card-permit" style="color: #f59e0b; font-style: italic;">Tidak ada data izin terkait</div>
+                    <div class="popup-card-permit" style="color: #f59e0b; font-style: italic; margin-top: 0.5rem;">Tidak ada data izin terkait</div>
                 `;
             }
 
@@ -1218,9 +1239,8 @@
             if (loc.description) {
                 descriptionHtml = `
                     <div class="popup-card-divider"></div>
-                    <div class="popup-card-description">
-                        ${loc.description}
-                    </div>
+                    <div class="popup-card-label">Deskripsi</div>
+                    <div class="popup-card-description">${loc.description}</div>
                 `;
             }
 

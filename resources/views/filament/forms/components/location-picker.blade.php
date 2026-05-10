@@ -1,4 +1,7 @@
-<div class="rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden" x-data="locationPicker()">
+<div class="rounded-xl border border-gray-200 dark:border-white/10 overflow-hidden" 
+    x-data="locationPicker()"
+    x-on:change.window="if($event.target.dataset.lat || $event.target.dataset.lng) updateFromInputs()"
+    x-on:input.window="if($event.target.dataset.lat || $event.target.dataset.lng) updateFromInputs()">
     <div class="px-4 py-3 bg-gray-50 dark:bg-white/5 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
         <span class="text-sm font-semibold text-gray-700 dark:text-gray-300">📍 Pilih Titik Lokasi</span>
         <div class="flex gap-2">
@@ -31,6 +34,25 @@
             map: null,
             marker: null,
 
+            updateFromInputs() {
+                const latInput = document.querySelector('[data-lat="true"]');
+                const lngInput = document.querySelector('[data-lng="true"]');
+                if (!latInput || !lngInput) return;
+
+                const lat = parseFloat(latInput.value);
+                const lng = parseFloat(lngInput.value);
+
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    const latlng = L.latLng(lat, lng);
+                    if (this.marker) {
+                        this.marker.setLatLng(latlng);
+                    } else {
+                        this.marker = L.marker(latlng).addTo(this.map);
+                    }
+                    this.map.setView(latlng, this.map.getZoom());
+                }
+            },
+
             init() {
                 this.$nextTick(() => {
                     if (this.map) return;
@@ -60,23 +82,6 @@
                         this.map.on('click', (e) => {
                             this.setPoint(e.latlng);
                         });
-
-                        const updateFromInputs = () => {
-                            const lat = parseFloat(latInput.value);
-                            const lng = parseFloat(lngInput.value);
-                            if (!isNaN(lat) && !isNaN(lng)) {
-                                const latlng = L.latLng(lat, lng);
-                                if (this.marker) {
-                                    this.marker.setLatLng(latlng);
-                                } else {
-                                    this.marker = L.marker(latlng).addTo(this.map);
-                                }
-                                this.map.setView(latlng, this.map.getZoom());
-                            }
-                        };
-
-                        if (latInput) latInput.addEventListener('change', updateFromInputs);
-                        if (lngInput) lngInput.addEventListener('change', updateFromInputs);
 
                         setTimeout(() => {
                             this.map.invalidateSize();
