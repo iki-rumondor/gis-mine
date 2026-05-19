@@ -4,22 +4,28 @@ namespace App\Filament\Resources\Zones\Tables;
 
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class ZonesTable
 {
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query) => $query->select([
+                'id',
+                'zone_type_id',
+                'name',
+                'visible_on_public',
+                'created_at',
+            ]))
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->label('Nama Kawasan')
-                    ->searchable()
-                    ->sortable(),
+                    ->searchable(),
 
                 Tables\Columns\TextColumn::make('zoneType.name')
                     ->label('Jenis')
-                    ->badge()
-                    ->sortable(),
+                    ->badge(),
 
                 Tables\Columns\ColorColumn::make('color')
                     ->label('Warna'),
