@@ -853,6 +853,10 @@
     </div>
 
     <div class="fi-topbar-nav" style="margin-left: auto; margin-right: 1rem;">
+        <button onclick="openInfoModal()" class="fi-topbar-btn" style="background: var(--fi-gray-100); color: var(--fi-gray-700); border: 1px solid var(--fi-gray-200); box-shadow: none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            Informasi
+        </button>
         <button id="reportingModeBtn" onclick="toggleReportingMode()" class="fi-topbar-btn" style="background: var(--fi-gray-100); color: var(--fi-gray-700); border: 1px solid var(--fi-gray-200); box-shadow: none;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
             Lapor Lokasi
@@ -1067,6 +1071,50 @@
                 </button>
             </div>
         </form>
+    </div>
+</div>
+
+{{-- ── Information Modal ── --}}
+<div class="fi-modal-overlay" id="infoModal">
+    <div class="fi-modal" style="max-width: 600px;">
+        <div class="fi-modal-header">
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <div style="width: 32px; height: 32px; border-radius: 0.5rem; background: rgba(16, 185, 129, 0.1); color: var(--fi-primary); display: flex; align-items: center; justify-content: center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </div>
+                <h2>Pusat Informasi & Pengumuman</h2>
+            </div>
+            <button class="fi-modal-close" onclick="closeInfoModal()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="fi-modal-body" style="display: flex; flex-direction: column; gap: 1rem; max-height: 65vh; overflow-y: auto;">
+            @forelse($informations as $info)
+                <div style="border: 1px solid var(--fi-gray-200); border-radius: 0.75rem; padding: 1.25rem; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.625rem; gap: 0.5rem;">
+                        <h3 style="font-size: 0.9375rem; font-weight: 700; color: var(--fi-gray-800); margin: 0; line-height: 1.4;">
+                            {{ $info->title }}
+                        </h3>
+                        <span style="font-size: 0.6875rem; font-weight: 500; color: var(--fi-gray-400); white-space: nowrap; background: var(--fi-gray-100); padding: 0.25rem 0.5rem; border-radius: 0.375rem;">
+                            {{ $info->created_at ? $info->created_at->format('d M Y') : '' }}
+                        </span>
+                    </div>
+                    <div style="font-size: 0.8125rem; color: var(--fi-gray-600); line-height: 1.6;" class="prose max-w-none">
+                        {!! $info->content !!}
+                    </div>
+                </div>
+            @empty
+                <div style="text-align: center; padding: 2.5rem 1rem; color: var(--fi-gray-400);">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin: 0 auto 0.75rem; display: block; opacity: 0.6;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Belum ada informasi publik yang dipublikasikan.
+                </div>
+            @endforelse
+        </div>
+
+        <div class="fi-modal-footer">
+            <button type="button" class="fi-btn-cancel" onclick="closeInfoModal()">Tutup</button>
+        </div>
     </div>
 </div>
 
@@ -1388,6 +1436,19 @@
     // Close modal on overlay click
     document.getElementById('reportModal').addEventListener('click', function(e) {
         if (e.target === this) closeReportModal();
+    });
+
+    // ── Info Modal ──
+    function openInfoModal() {
+        document.getElementById('infoModal').classList.add('open');
+    }
+
+    function closeInfoModal() {
+        document.getElementById('infoModal').classList.remove('open');
+    }
+
+    document.getElementById('infoModal').addEventListener('click', function(e) {
+        if (e.target === this) closeInfoModal();
     });
 
     // ── Map Click Flow ──

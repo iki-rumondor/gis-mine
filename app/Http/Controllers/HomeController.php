@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\District;
+use App\Models\Information;
 use App\Models\MiningLocation;
 use App\Models\Zone;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ class HomeController extends Controller
     {
         $locations = MiningLocation::with(['permit', 'district'])->get();
         $districts = District::orderBy('name')->get();
+        $informations = Information::where('is_active', true)->latest()->get();
 
         $legalCount = $locations->where('status', 'legal')->count();
         $illegalCount = $locations->where('status', 'illegal')->count();
@@ -44,6 +46,7 @@ class HomeController extends Controller
             'illegalCount',
             'lastUpdated',
             'zones',
+            'informations',
         ));
     }
 }
