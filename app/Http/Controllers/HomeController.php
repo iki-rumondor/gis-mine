@@ -28,6 +28,7 @@ class HomeController extends Controller
                     'zone_type_id' => $zone->zone_type_id,
                     'name' => $zone->name,
                     'type' => $zone->zoneType?->name ?? 'Tanpa Jenis',
+                    'type_description' => $zone->zoneType?->description ?? null,
                     'color' => $zone->color,
                     'opacity' => $zone->opacity,
                     'geojson' => $zone->resolvedGeoJson(),

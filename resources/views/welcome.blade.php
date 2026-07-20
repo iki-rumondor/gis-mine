@@ -721,7 +721,7 @@
             margin: 0;
         }
 
-        /* ── Leaflet Popup Override (Filament style) ── */
+        /* ── Leaflet Popup & Control Override (Filament style) ── */
         .leaflet-popup-content-wrapper {
             border-radius: 0.75rem !important;
             box-shadow: 0 4px 16px rgba(0,0,0,0.12) !important;
@@ -736,6 +736,20 @@
 
         .leaflet-popup-tip {
             box-shadow: 0 2px 6px rgba(0,0,0,0.08) !important;
+        }
+
+        .leaflet-control-scale-line {
+            border: 1.5px solid var(--fi-gray-300) !important;
+            border-top: none !important;
+            background: rgba(255, 255, 255, 0.9) !important;
+            backdrop-filter: blur(4px);
+            color: var(--fi-gray-700) !important;
+            font-family: inherit !important;
+            font-size: 0.6875rem !important;
+            font-weight: 600 !important;
+            padding: 2px 6px !important;
+            border-radius: 0 0 0.375rem 0.375rem !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important;
         }
 
         .popup-card {
@@ -1101,6 +1115,41 @@
     L.control.layers(baseMaps, null, { position: 'bottomright' }).addTo(map);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
+    // ── Numeric Scale Control (Skala Angka 1:N) ──
+    const NumericScaleControl = L.Control.extend({
+        options: { position: 'bottomright' },
+        onAdd: function (map) {
+            const div = L.DomUtil.create('div', 'fi-numeric-scale-control');
+            div.style.background = 'rgba(255, 255, 255, 0.9)';
+            div.style.backdropFilter = 'blur(4px)';
+            div.style.border = '1.5px solid var(--fi-gray-300)';
+            div.style.borderRadius = '0.375rem';
+            div.style.padding = '3px 8px';
+            div.style.fontSize = '0.6875rem';
+            div.style.fontWeight = '600';
+            div.style.color = 'var(--fi-gray-800)';
+            div.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+            div.style.marginBottom = '4px';
+            div.style.pointerEvents = 'none';
+
+            function updateScale() {
+                const center = map.getCenter();
+                const zoom = map.getZoom();
+                const latRad = center.lat * Math.PI / 180;
+                const metersPerPixel = (156543.03392 * Math.cos(latRad)) / Math.pow(2, zoom);
+                const scaleDenominator = Math.round(metersPerPixel * 3779.527559);
+                div.innerHTML = `Skala 1 : ${scaleDenominator.toLocaleString('id-ID')}`;
+            }
+
+            map.on('zoomend moveend', updateScale);
+            updateScale();
+            return div;
+        }
+    });
+
+    map.addControl(new NumericScaleControl());
+    L.control.scale({ metric: true, imperial: false, position: 'bottomright' }).addTo(map);
+
     // ── Marker Icons (Custom DivineIcons) ──
     function createMarkerIcon(status) {
         const isLegal = status === 'legal';
@@ -1146,15 +1195,33 @@
                     opacity: 0.9,
                 },
                 onEachFeature: function(feature, featureLayer) {
-                    featureLayer.bindPopup(`
-                        <div class="popup-card" style="min-width: 180px;">
+                    let typeDescHtml = '';
+                    if (zone.type_description) {
+                        typeDescHtml = `
+                            <div class="popup-card-divider"></div>
+                            <div class="popup-card-label">Keterangan Kawasan</div>
+                            <div class="popup-card-description">${zone.type_description}</div>
+                        `;
+                    }
+
+                    const popupHtml = `
+                        <div class="popup-card">
                             <div class="popup-card-title">${zone.name}</div>
                             <div class="popup-card-row">
-                                <span>Jenis</span>
-                                <strong>${zone.type.replace('_', ' ')}</strong>
+                                <span>Jenis Kawasan</span>
+                                <span class="popup-card-badge" style="background: ${zone.color}20; color: ${zone.color}; border: 1px solid ${zone.color}40;">
+                                    ${zone.type}
+                                </span>
                             </div>
+                            <div class="popup-card-row">
+                                <span>Kategori</span>
+                                <strong>Layer Kawasan GIS</strong>
+                            </div>
+                            ${typeDescHtml}
                         </div>
-                    `);
+                    `;
+
+                    featureLayer.bindPopup(popupHtml);
 
                     featureLayer.on('mouseover', function() {
                         featureLayer.setStyle({ fillOpacity: Math.min(zone.opacity + 0.2, 0.9), weight: 3 });
