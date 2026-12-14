@@ -1,0 +1,48 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gis-mine-app
+    ports:
+      - "${APP_PORT:-8000}:80"
+    environment:
+      APP_NAME: "GIS Mine"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: ${APP_URL:-http://localhost:8000}
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: gis_mine
+      DB_USERNAME: gis_user
+      DB_PASSWORD: gis_password
+    volumes:
+      - storage_data:/var/www/html/storage/app/public
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: gis-mine-db
+    environment:
+      MYSQL_DATABASE: gis_mine
+      MYSQL_USER: gis_user
+      MYSQL_PASSWORD: gis_password
+      MYSQL_ROOT_PASSWORD: root_password
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_password"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+  storage_data:
